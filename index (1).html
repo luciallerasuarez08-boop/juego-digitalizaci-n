@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tinkercad Master - IES La Fresneda</title>
+    <style>
+        :root {
+            --orange-fresneda: #f1a128;
+            --green-fresneda: #7cb86e;
+            --yellow-fresneda: #eef16b;
+            --tinker-blue: #00a1e0;
+            --tinker-dark: #1e293b;
+            --light-bg: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--tinker-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            background: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .logo-svg {
+            width: 55px;
+            height: 55px;
+        }
+
+        .logo-text {
+            font-weight: 900;
+            font-size: 1.4rem;
+        }
+        .logo-text .ies { color: var(--orange-fresneda); }
+        .logo-text .la, .logo-text .fresneda { color: var(--green-fresneda); }
+
+        .btn-audio {
+            background: #e2e8f0;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-audio.playing {
+            background: var(--tinker-blue);
+            color: white;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            padding: 35px;
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+            border-top: 8px solid var(--tinker-blue);
+        }
+
+        h1 {
+            color: var(--tinker-dark);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #64748b;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--tinker-blue), var(--green-fresneda));
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Zona de simulación visual */
+        .visual-display {
+            background: #0f172a;
+            border-radius: 16px;
+            min-height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Diseños de componentes electrónicos con puro CSS */
+        .led-component {
+            width: 40px;
+            height: 70px;
+            background: #ef4444;
+            border-radius: 20px 20px 5px 5px;
+            position: relative;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+        .led-component::after {
+            content: '';
+            width: 6px;
+            height: 30px;
+            background: #94a3b8;
+            position: absolute;
+            bottom: -30px;
+            left: 10px;
+        }
+        .led-component::before {
+            content: '';
+            width: 6px;
+            height: 40px;
+            background: #94a3b8;
+            position: absolute;
+            bottom: -40px;
+            left: 24px;
+        }
+
+        .resistor-component {
+            width: 140px;
+            height: 30px;
+            background: #fde047;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 15px;
+            position: relative;
+        }
+        .resistor-component::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 6px;
+            background: #cbd5e1;
+            z-index: -1;
+        }
+        .stripe { width: 10px; height: 100%; }
+        .s-1 { background: #7c2d12; } /* Marrón */
+        .s-2 { background: #000000; } /* Negro */
+        .s-3 { background: #b91c1c; } /* Rojo */
+        .s-4 { background: #eab308; } /* Oro */
+
+        .breadboard-component {
+            width: 220px;
+            height: 110px;
+            background: #f1f5f9;
+            border: 4px solid #cbd5e1;
+            border-radius: 8px;
+            display: grid;
+            grid-template-rows: repeat(4, 1fr);
+            gap: 10px;
+            padding: 10px;
+        }
+        .bb-row {
+            display: flex;
+            justify-content: space-between;
+        }
+        .bb-dot {
+            width: 8px;
+            height: 8px;
+            background: #64748b;
+            border-radius: 50%;
+        }
+
+        .tinker-logo-mock {
+            font-size: 3.5rem;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #0f172a;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .grid-2col {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .option-btn:hover {
+            border-color: var(--tinker-blue);
+            background-color: #f0f9ff;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46;
+        }
+
+        .option-btn.incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b;
+        }
+
+        .btn-true { border-left: 6px solid #10b981; }
+        .btn-false { border-left: 6px solid #ef4444; }
+
+        .feedback-msg {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            min-height: 28px;
+        }
+
+        .primary-btn {
+            background: var(--tinker-blue);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,161,224,0.2);
+            transition: all 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: #008cc4;
+            transform: translateY(-1px);
+        }
+
+        .hidden { display: none !important; }
+
+        footer {
+            margin-top: auto;
+            padding: 25px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <svg class="logo-svg" viewBox="0 0 100 100">
+                <path d="M50,15 A35,35 0 0,1 85,50 A35,35 0 0,1 50,85 A35,35 0 0,1 25,70" fill="none" stroke="#f1a128" stroke-width="8" stroke-linecap="round"/>
+                <path d="M40,30 A20,20 0 0,1 70,50 A20,20 0 0,1 50,70 A20,20 0 0,1 35,60" fill="none" stroke="#7cb86e" stroke-width="8" stroke-linecap="round"/>
+                <circle cx="50" cy="10" r="7" fill="#f1a128" />
+                <circle cx="88" cy="65" r="7" fill="#7cb86e" />
+                <circle cx="15" cy="55" r="7" fill="#eef16b" />
+            </svg>
+            <div class="logo-text">
+                <span class="ies">IES</span> <span class="la">LA</span> <span class="fresneda">FRESNEDA</span>
+            </div>
+        </div>
+        <div>
+            <button id="audioToggle" class="btn-audio" onclick="toggleMusic()">🎵 Música: OFF</button>
+        </div>
+    </header>
+
+    <!-- INICIO -->
+    <div id="start-screen" class="game-card">
+        <h1 style="margin-bottom: 15px;">Tinkercad Circuits Challenge</h1>
+        <p style="color: #475569; margin-bottom: 25px; line-height: 1.5;">
+            ¡Demuestra que eres un maestro del diseño 3D y la electrónica digital! Pasa las tres fases del reto: Identificación de componentes en el laboratorio virtual, programación rápida y conexiones de hardware.
+        </p>
+        <button class="primary-btn" onclick="startGame()">Iniciar Desafío (10 Niveles)</button>
+    </div>
+
+    <!-- JUEGO -->
+    <div id="quiz-screen" class="game-card hidden">
+        <div class="quiz-header">
+            <span id="phase-indicator">FASE 1: Laboratorio de Componentes</span>
+            <span id="score-indicator">Puntos: 0</span>
+        </div>
+        
+        <div class="progress-bar">
+            <div id="progress" class="progress-fill"></div>
+        </div>
+
+        <div id="visual-zone" class="visual-display">
+            <!-- Renderizado dinámico de hardware simulado -->
+        </div>
+
+        <div id="question" class="question-text">Cargando circuito...</div>
+        
+        <div id="options" class="options-grid"></div>
+
+        <div id="feedback" class="feedback-msg"></div>
+    </div>
+
+    <!-- FIN -->
+    <div id="end-screen" class="game-card hidden">
+        <h1>🛠️ ¡Simulación Completada! 🛠️</h1>
+        <p id="final-results" style="font-size: 1.5rem; font-weight: bold; margin: 25px 0; color: var(--tinker-blue);"></p>
+        <p id="evaluation-msg" style="color: #475569; margin-bottom: 30px;"></p>
+        <button class="primary-btn" onclick="restartGame()">Reiniciar Laboratorio</button>
+    </div>
+
+    <footer>
+        &copy; 2026 IES La Fresneda • Departamento de Tecnología y Robótica Educativa
+    </footer>
+
+    <script>
+        const questions = [
+            // FASE 1: VISUAL COMPONENTES
+            {
+                q: "¿Cómo se llama este componente electrónico polarizado diseñado para emitir luz?",
+                type: "visual",
+                render: "led",
+                options: ["Condensador", "Diodo LED", "Transistor", "Resistencia"],
+                correct: 1,
+                phase: "Fase 1: Reconocimiento de Hardware 👁️"
+            },
+            {
+                q: "¿Qué componente de protección se muestra con las bandas de colores Marrón-Negro-Rojo?",
+                type: "visual",
+                render: "resistor",
+                options: ["Potenciómetro", "Pulsador", "Resistencia Eléctrica", "Batería de 9V"],
+                correct: 2,
+                phase: "Fase 1: Reconocimiento de Hardware 👁️"
+            },
+            {
+                q: "¿Qué nombre recibe esta placa de pruebas utilizada para prototipar circuitos sin soldar?",
+                type: "visual",
+                render: "breadboard",
+                options: ["Placa de pruebas o Breadboard", "Arduino UNO", "Microbit", "Placa de circuito impreso PCB"],
+                correct: 0,
+                phase: "Fase 1: Reconocimiento de Hardware 👁️"
+            },
+            {
+                q: "Si necesitas medir el voltaje o intensidad en Tinkercad Circuits, ¿qué instrumento arrastras?",
+                type: "visual",
+                render: "multimetro",
+                options: ["Osciloscopio", "Generador de funciones", "Suministro de energía", "Multímetro digital"],
+                correct: 3,
+                phase: "Fase 1: Reconocimiento de Hardware 👁️"
+            },
+            // FASE 2: VERDADERO O FALSO
+            {
+                q: "En Tinkercad, la patilla más larga de un LED (doblada) representa el terminal negativo o Cátodo.",
+                type: "tf",
+                render: "led",
+                options: ["Verdadero", "Falso"],
+                correct: 1,
+                phase: "Fase 2: Conexiones y Reglas de Hardware ⚡"
+            },
+            {
+                q: "Si conectas un LED directamente a una batería de 9V sin una resistencia, el simulador de Tinkercad muestra una explosión visual indicando que se ha quemado.",
+                type: "tf",
+                render: "alert",
+                options: ["Verdadero", "Falso"],
+                correct: 0,
+                phase: "Fase 2: Conexiones y Reglas de Hardware ⚡"
+            },
+            {
+                q: "Las pistas internas superiores e inferiores de una Breadboard (líneas de alimentación + y -) están conectadas de forma vertical.",
+                type: "tf",
+                render: "breadboard",
+                options: ["Verdadero", "Falso"],
+                correct: 1,
+                phase: "Fase 2: Conexiones y Reglas de Hardware ⚡"
+            },
+            // FASE 3: CODIGO Y LOGICA ARDUINO
+            {
+                q: "¿Qué función se utiliza en el código de Arduino para configurar un pin como salida (OUTPUT)?",
+                type: "text",
+                render: "code",
+                options: ["digitalWrite()", "pinMode()", "analogRead()", "setup()"],
+                correct: 1,
+                phase: "Fase 3: Lógica de Programación y Bloques 🧠"
+            },
+            {
+                q: "¿Cuál es el valor que debemos enviar con un 'digitalWrite()' para encender completamente un actuador digital?",
+                type: "text",
+                render: "code",
+                options: ["LOW", "0", "HIGH", "INPUT"],
+                correct: 2,
+                phase: "Fase 3: Lógica de Programación y Bloques 🧠"
+            },
+            {
+                q: "Si quieres detener el flujo del programa durante exactamente 2 segundos en Tinkercad Circuits, ¿qué bloque o comando usas?",
+                type: "text",
+                render: "code",
+                options: ["delay(200);", "wait(2);", "delay(2000);", "stop(2000);"],
+                correct: 2,
+                phase: "Fase 3: Lógica de Programación y Bloques 🧠"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        // --- AUDIO ENGINE ---
+        let audioCtx = null;
+        let synthInterval = null;
+        let isMusicPlaying = false;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playTone(freq, duration, type = 'sine', volume = 0.06) {
+            if (!audioCtx) return;
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function startMusic() {
+            initAudio();
+            // Melodía tipo retro/tecnológica en bucle
+            const notes = [261, 293, 329, 349, 392, 349, 329, 293];
+            let step = 0;
+            synthInterval = setInterval(() => {
+                playTone(notes[step], 0.25, 'square', 0.03);
+                step = (step + 1) % notes.length;
+            }, 300);
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('audioToggle');
+            if (!isMusicPlaying) {
+                startMusic();
+                btn.innerText = "🔊 Música: ON";
+                btn.classList.add('playing');
+                isMusicPlaying = true;
+            } else {
+                clearInterval(synthInterval);
+                btn.innerText = "🎵 Música: OFF";
+                btn.classList.remove('playing');
+                isMusicPlaying = false;
+            }
+        }
+
+        function playSoundEffect(correct) {
+            initAudio();
+            if (correct) {
+                playTone(587.33, 0.06, 'sine', 0.08);
+                setTimeout(() => playTone(880, 0.12, 'sine', 0.08), 60);
+            } else {
+                playTone(150, 0.25, 'sawtooth', 0.12);
+            }
+        }
+
+        // --- GAME LOGIC ---
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            canAnswer = true;
+            document.getElementById('feedback').innerText = "";
+            
+            let qData = questions[currentQuestionIndex];
+            
+            document.getElementById('phase-indicator').innerText = qData.phase;
+            document.getElementById('score-indicator').innerText = `Puntos: ${score}`;
+            document.getElementById('progress').style.width = ((currentQuestionIndex / questions.length) * 100) + "%";
+            document.getElementById('question').innerText = qData.q;
+            
+            let visualZone = document.getElementById('visual-zone');
+            visualZone.innerHTML = ""; 
+
+            // Renderizado condicional de componentes hardware
+            if(qData.render === "led") {
+                visualZone.innerHTML = `<div class="led-component"></div>`;
+            } else if (qData.render === "resistor") {
+                visualZone.innerHTML = `<div class="resistor-component"><div class="stripe s-1"></div><div class="stripe s-2"></div><div class="stripe s-3"></div><div class="stripe s-4"></div></div>`;
+            } else if (qData.render === "breadboard") {
+                let dots = '<div class="bb-row">' + '<div class="bb-dot"></div>'.repeat(12) + '</div>';
+                visualZone.innerHTML = `<div class="breadboard-component">${dots.repeat(4)}</div>`;
+            } else if (qData.render === "multimetro") {
+                visualZone.innerHTML = `<div class="tinker-logo-mock">📟</div>`;
+            } else if (qData.render === "alert") {
+                visualZone.innerHTML = `<div class="tinker-logo-mock">💥</div>`;
+            } else {
+                visualZone.innerHTML = `<div class="tinker-logo-mock">💻</div>`;
+            }
+
+            let optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = "";
+            
+            if(qData.type === "tf") {
+                optionsContainer.classList.add('grid-2col');
+            } else {
+                optionsContainer.classList.remove('grid-2col');
+            }
+
+            qData.options.forEach((option, index) => {
+                let btn = document.createElement('button');
+                btn.className = "option-btn";
+                if(qData.type === "tf") {
+                    btn.classList.add(index === 0 ? 'btn-true' : 'btn-false');
+                }
+                btn.innerText = option;
+                btn.onclick = () => verifyAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function verifyAnswer(selectedIndex, clickedBtn) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            let qData = questions[currentQuestionIndex];
+            let buttons = document.querySelectorAll('.option-btn');
+
+            if (selectedIndex === qData.correct) {
+                clickedBtn.classList.add('correct');
+                document.getElementById('feedback').innerText = "¡Excelente! Código/Conexión correcta. 🚀";
+                document.getElementById('feedback').style.color = "#10b981";
+                playSoundEffect(true);
+                score++;
+            } else {
+                clickedBtn.classList.add('incorrect');
+                buttons[qData.correct].classList.add('correct');
+                document.getElementById('feedback').innerText = "¡Cortocircuito! Revisa la conexión o teoría en verde.";
+                document.getElementById('feedback').style.color = "#ef4444";
+                playSoundEffect(false);
+            }
+
+            document.getElementById('score-indicator').innerText = `Puntos: ${score}`;
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    showFinalScreen();
+                }
+            }, 2200);
+        }
+
+        function showFinalScreen() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('final-results').innerText = `Simulación Finalizada: ${score} de ${questions.length} Soluciones Correctas`;
+            
+            let message = "";
+            if(score >= 9) {
+                message = "¡Increíble! Eres un Ingeniero Electrónico de Élite en el IES La Fresneda. Has dominado el hardware y la programación sin errores.";
+            } else if (score >= 6) {
+                message = "¡Buen trabajo! Tus prototipos en Tinkercad son estables y funcionales. ¡Sigue experimentando!";
+            } else {
+                message = "Simulación inestable. Se recomienda revisar el conexionado de la placa de pruebas y los comandos básicos de Arduino. ¡Inténtalo de nuevo!";
+            }
+            document.getElementById('evaluation-msg').innerText = message;
+        }
+
+        function restartGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
